@@ -1,0 +1,19 @@
+# Ngữ cảnh build là thư mục này. Kho công khai: image chỉ chứa những gì máy chủ cần, không chứa bí mật hay dữ liệu khách.
+# Dòng "*" bỏ mọi thứ ở thư mục gốc (.env, du-lieu/, __pycache__/, .venv/, .git, tests/, cong-cu/, khóa hay chứng chỉ
+# tải về, bản sao cơ sở dữ liệu, tệp Excel đã xuất, tài liệu…), rồi các dòng "!" mở lại từng mục máy chủ cần.
+# Thêm tệp hay thư mục ở thư mục gốc mà máy chủ đọc khi chạy (như cau_hoi.json) thì phải thêm một dòng "!" cho nó
+# (tệp .py mới đã được giữ sẵn nhờ dòng "!*.py").
+*
+!*.py
+!cau_hoi.json
+!mau.json
+!danh_gia.json
+!requirements.txt
+!web
+# Bên trong web/ (giữ cả web/da-nen/): vẫn bỏ tệp bí mật, bộ nhớ đệm và tệp rác của hệ điều hành nếu lỡ có.
+**/.env*
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/Thumbs.db
+**/desktop.ini

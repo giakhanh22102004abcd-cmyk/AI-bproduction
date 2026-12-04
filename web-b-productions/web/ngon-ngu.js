@@ -1,0 +1,138 @@
+/* Đổi ngôn ngữ Việt / Nhật / Anh cho trang khách.
+   Cách làm: dịch chữ hiển thị theo từ điển (khóa là câu tiếng Việt); câu trả lời khách chọn vẫn lưu bằng tiếng Việt,
+   nên trang nhân viên và file Excel không đổi. Đổi ngôn ngữ thì tải lại trang để mọi hiệu ứng chạy với chữ mới.
+   Từ điển (khoảng 30 KB khi nén) nằm riêng ở tu-dien.js và chỉ tải khi khách chọn tiếng Nhật hoặc tiếng Anh:
+   khách đọc tiếng Việt (phần lớn) không phải tải. app.js chờ từ điển (window.BP_CHO_DICH) rồi mới dựng phần động.
+   Thêm, sửa bản dịch: sửa thẳng tu-dien.js, chạy python cong-cu/kiem_tu_dien.py (tìm câu khách thấy mà chưa có bản dịch),
+   rồi đổi ?v= của tu-dien.js bên dưới thành 12 ký tự đầu mã md5 của tệp (trình duyệt giữ tệp có ?v= cả năm). */
+(() => {
+  "use strict";
+  const DS = ["vi", "ja", "en"], KHOA = "bp-ngon-ngu";
+  let nn = "vi";
+  try { nn = localStorage.getItem(KHOA) || "vi"; } catch (e) {}
+  const q = new URLSearchParams(location.search).get("lang");
+  if (DS.includes(q)) { nn = q; try { localStorage.setItem(KHOA, q); } catch (e) {} }
+  if (!DS.includes(nn)) nn = "vi";
+  document.documentElement.lang = nn;
+  window.BP_NN = nn;
+
+  // T không có đối tượng gốc: chữ "constructor", "toString"… không lấy nhầm hàm sẵn có của JavaScript (trang từng hiện "undefined").
+  let T = Object.create(null), P = [];
+  const vt = nn === "ja" ? 0 : 1;
+  const gon = s => s.replace(/\s+/g, " ").trim();
+  function dich(s) {
+    if (nn === "vi" || s == null) return s;
+    const k = gon(String(s));
+    if (!k) return s;
+    const v = T[k];
+    if (v !== undefined) return v[vt];
+    // {1}: phần khớp, có trong T thì dịch; nhóm có số trong phần tử thứ tư của mẫu (giu) giữ nguyên văn (tên khách, tên studio,
+    // chữ khách gõ: tên "Nam" không thành "Men").
+    for (const [re, ja, en, giu] of P) {
+      const m = k.match(re);
+      if (m) return (vt ? en : ja).replace(/\{(\d)\}/g, (_, i) => { const g = m[i] || ""; if (giu.includes(+i)) return g; const t = T[gon(g)]; return t !== undefined ? t[vt] : g; });
+    }
+    return s;
+  }
+  window.dichChu = dich;
+
+  function ganNut() {
+    document.querySelectorAll("[data-doi-nn]").forEach(b => {
+      const dung = b.dataset.doiNn === nn;
+      b.setAttribute("aria-pressed", String(dung));
+      b.addEventListener("click", () => {
+        if (b.dataset.doiNn === nn) return;
+        try { localStorage.setItem(KHOA, b.dataset.doiNn); } catch (e) {}
+        const u = new URL(location.href); u.searchParams.set("lang", b.dataset.doiNn); location.replace(u.href);
+      });
+    });
+  }
+  // Bản đồ ở chân trang: máy mạnh tự tải khi cuộn gần tới; máy yếu chỉ tải khi khách bấm "Xem bản đồ" (Google Maps khá nặng).
+  function ganBanDo() {
+    const c = navigator.connection, yeu = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (c && c.saveData);
+    document.querySelectorAll("[data-ban-do]").forEach(k => {
+      const mo = () => {
+        if (k.querySelector("iframe")) return;
+        const f = document.createElement("iframe");
+        // Có mã địa điểm Google (data-ban-do-cid) thì mở đúng ghim "B Productions Đà Nẵng"; không thì tìm theo địa chỉ.
+        const cid = /^\d+$/.test(k.dataset.banDoCid || "") ? k.dataset.banDoCid : "";
+        f.src = cid ? "https://www.google.com/maps?cid=" + cid + "&hl=" + nn + "&z=17&output=embed"
+          : "https://www.google.com/maps?q=" + encodeURIComponent(k.dataset.banDo) + "&hl=" + nn + "&z=16&output=embed";
+        f.title = dich("Bản đồ đến B PRODUCTIONS"); f.loading = "lazy"; f.referrerPolicy = "no-referrer-when-downgrade"; f.allowFullscreen = true;
+        k.appendChild(f);
+        const nut = k.querySelector(".ban-do-nut"); if (nut) nut.remove();
+      };
+      const nut = k.querySelector(".ban-do-nut"); if (nut) nut.addEventListener("click", mo);
+      if (!yeu && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); mo(); } }, { rootMargin: "300px" });
+        io.observe(k);
+      }
+    });
+  }
+  const khiSan = f => { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", f); else f(); };
+  khiSan(ganNut); khiSan(ganBanDo);
+  if (nn === "vi") return;
+  // Tải từ điển; không tải được thì trang vẫn chạy bằng tiếng Việt.
+  window.BP_CHO_DICH = new Promise(xong => {
+    const s = document.createElement("script");
+    s.src = "/tu-dien.js?v=3fd3ae22c9de";
+    s.onload = () => {
+      const d = window.BP_TU_DIEN || {};
+      T = Object.assign(Object.create(null), d.T);
+      P = (d.P || []).map(([r, ja, en, giu]) => [new RegExp(r), ja, en, Array.isArray(giu) ? giu : []]);
+      xong(true);
+    };
+    s.onerror = () => xong(false);
+    document.head.append(s);
+  });
+
+  const THUOC_TINH = ["placeholder", "aria-label", "title", "alt", "data-nhan", "data-goi-y"];
+  const boQua = el => !el || !!el.closest("script,style,textarea,[data-khong-dich]");
+  const coChuNhat = s => /[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(s);
+  // Dấu đứng riêng một mẩu chữ (dấu chấm cuối câu, dấu ngăn giữa nhãn ô và các lựa chọn trên trang xem lại, trang cảm ơn):
+  // tiếng Nhật dùng dấu toàn khổ, không kèm khoảng trắng ("年齢：18歳未満、18〜24歳；性別：男性").
+  const DAU_NHAT = new Map([[".", "。"], [":", "："], [",", "、"], [";", "；"]]);
+  function dichChuNut(n) {
+    const s = n.nodeValue;
+    if (!s || !/\S/.test(s) || boQua(n.parentElement)) return;
+    let t = dich(s);
+    if (t === s) {
+      const dau = nn === "ja" && DAU_NHAT.get(gon(s));
+      if (dau && s !== dau) n.nodeValue = dau;
+      return;
+    }
+    const truoc = s.match(/^\s*/)[0], sau = s.match(/\s*$/)[0];
+    const moi = nn === "ja" && (coChuNhat(t) || t === "") ? t : truoc + t + sau;
+    if (moi !== s) n.nodeValue = moi;
+  }
+  function dichThuocTinh(el) {
+    // Ô nhiều dòng (textarea): chữ khách gõ bên trong không dịch, nhưng dòng "Ví dụ: …" và nhãn của chính ô đó thì có.
+    if (!el || el.closest("script,style,[data-khong-dich]")) return;
+    for (const a of THUOC_TINH) {
+      const v = el.getAttribute(a);
+      if (v) { const t = dich(v); if (t !== v) el.setAttribute(a, t); }
+    }
+  }
+  function quet(goc) {
+    if (goc.nodeType === 3) return dichChuNut(goc);
+    if (goc.nodeType !== 1) return;
+    dichThuocTinh(goc);
+    const w = document.createTreeWalker(goc, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    let n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) dichChuNut(n); else dichThuocTinh(n); }
+  }
+  window.BP_CHO_DICH.then(co => khiSan(() => {
+    if (!co) return;
+    document.title = dich(document.title);
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.content = dich(md.content);
+    quet(document.body);
+    new MutationObserver(ds => {
+      for (const d of ds) {
+        if (d.type === "childList") d.addedNodes.forEach(quet);
+        else if (d.type === "characterData") dichChuNut(d.target);
+        else if (d.type === "attributes") dichThuocTinh(d.target);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: THUOC_TINH });
+  }));
+})();
