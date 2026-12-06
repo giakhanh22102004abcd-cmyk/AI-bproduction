@@ -1,8 +1,84 @@
 <div align="center">
 
+# AI-bproduction
+
+**Hệ thống làm video quảng cáo AI: từ phiếu yêu cầu của khách tới phim xuất bản**
+
+[Bài viết đầy đủ trên Notion](https://www.notion.so/42dadf769ce0818b8064dafd9a3b1eed) · [Hồ sơ tác giả](https://github.com/giakhanh22102004abcd-cmyk) · Vai trò: **Lead Bộ phận AI**
+
+| **9** | **32** | **5** | **182** |
+|:---:|:---:|:---:|:---:|
+| loại video, 3 ngôn ngữ | loại lỗi prompt bị chặn | câu hỏi kiểm định take | kiểm thử web |
+
+</div>
+
+## Tóm tắt
+
+Hệ thống gồm hai ứng dụng: web nhận yêu cầu (phiếu theo 9 loại video, ảnh theo vai trò, cổng duyệt của nhân viên) và xưởng dựng phim (storyboard, khung đầu từ ảnh thật, clip bằng Veo trên Vertex AI, kiểm định take, xuất phim). Nguyên tắc cốt lõi là kiểm soát trước khi trả tiền: prompt được soát theo 32 loại lỗi trước khi gọi mô hình trả phí, và mỗi take phải qua 5 câu hỏi kiểm định trước khi xuất.
+
+## 1. Giới thiệu
+
+**Bài toán.** Thu đủ thông tin của khách mà không nhắn qua lại nhiều lần; giữ đúng hình dáng sản phẩm thật trong video AI; tránh tốn tiền cho những lần gọi mô hình hỏng.
+
+**Mục tiêu.**
+
+1. Phiếu theo 9 loại video, 3 ngôn ngữ, ảnh gắn vai trò.
+2. Sản phẩm trong clip đúng với ảnh thật.
+3. Chặn lỗi prompt trước khi trả phí.
+4. Kiểm định từng take trước khi xuất.
+
+## 2. Phương pháp và kiến trúc
+
+- **Web nhận yêu cầu:** Python, Starlette, SQLite hoặc PostgreSQL, Cloud Run.
+- **Xưởng dựng phim:** khung đầu từ ảnh thật, clip Veo/Gemini, dựng từ ảnh thật bằng FFmpeg khi không cần AI.
+- **Kiểm soát prompt:** 32 loại lỗi mức chặn hoặc lưu ý; vượt phải ghi lý do.
+- **Xuất phim:** chữ ghép (không bao giờ xin mô hình vẽ chữ), chuyển cảnh, logo, 8 mẫu dựng.
+
+## 3. Kết quả
+
+| Hạng mục | Kết quả |
+|---|---|
+| Phiếu yêu cầu | 9 loại video, tiếng Việt, Nhật, Anh |
+| Kiểm soát chi phí | 32 loại lỗi prompt chặn trước khi gọi mô hình |
+| Kiểm thử web | 182 đạt, 3 bỏ qua |
+| Bản xuất | có dấu vân tay để biết bản nào đã cũ |
+
+## 4. Giới hạn và hướng tiếp theo
+
+**Giới hạn.**
+
+- Prompt mới và AI soi take mới thử bằng bộ giả lập.
+- Chưa tự khớp điểm cắt với nhịp nhạc.
+- Bản dịch cần người bản ngữ đọc lại.
+
+**Hướng tiếp theo.**
+
+1. Chạy toàn bộ khâu kiểm định trên Vertex AI thật.
+2. Khớp điểm cắt với nhịp nhạc.
+3. Thu văn bản đồng ý của người xuất hiện.
+
+## 5. Tài liệu tham khảo
+
+1. Google Cloud. *Veo on Vertex AI: video generation model reference.*
+2. Google Cloud. *Generate videos from an image.*
+3. Google Cloud (2025). *The ultimate prompting guide for Veo 3.1.*
+4. Google Cloud (2025). *The ultimate prompting guide for Nano Banana.*
+5. calesthio. *OpenMontage.* GitHub.
+
+Đánh giá chi tiết: [docs/DANH_GIA.md](docs/DANH_GIA.md) · Công thức dựng: [docs/CONG_THUC_DUNG.md](docs/CONG_THUC_DUNG.md).
+
+---
+
+## 6. Phụ lục kỹ thuật
+
+Cài đặt, cách dùng, cấu trúc mã nguồn và kiểm thử.
+
+### Tổng quan sản phẩm
+
+<div align="center">
+
 <img src="web-b-productions/web/logo-b-productions.png" alt="B PRODUCTIONS" width="240">
 
-# AI-bproduction
 
 **Hệ thống làm video AI của B PRODUCTIONS: từ phiếu yêu cầu của khách tới phim xuất bản,
 có kiểm soát prompt trước khi trả tiền gọi model và kiểm định từng take trước khi xuất.**
@@ -14,7 +90,7 @@ có kiểm soát prompt trước khi trả tiền gọi model và kiểm định
 
 ![Trang chủ web nhận yêu cầu](docs/screenshots/01-trang-chu.jpg)
 
-## Mục lục
+### Mục lục
 
 - [Tổng quan](#tổng-quan)
 - [Điểm nổi bật](#điểm-nổi-bật)
@@ -35,7 +111,7 @@ có kiểm soát prompt trước khi trả tiền gọi model và kiểm định
 - [Giấy phép](#giấy-phép)
 - [Nguồn tham khảo](#nguồn-tham-khảo)
 
-## Tổng quan
+### Tổng quan
 
 Kho mã gồm hai ứng dụng chạy độc lập và nối với nhau bằng một khóa chung:
 
@@ -47,7 +123,7 @@ Kho mã gồm hai ứng dụng chạy độc lập và nối với nhau bằng m
 Khách điền phiếu trên web; nhân viên lập hồ sơ, đối chiếu, duyệt rồi bấm **Gửi sang Xưởng**. Xưởng nhận cả câu trả lời lẫn
 ảnh (kèm vai trò của từng ảnh), mở sẵn dự án với đề bài sản xuất và danh sách yêu cầu phải có trong phim.
 
-## Điểm nổi bật
+### Điểm nổi bật
 
 - **Phiếu theo 9 loại video**, 3 ngôn ngữ (Việt, Nhật, Anh), lưu nháp, khôi phục khi mất mạng; loại mới
   **"Hướng dẫn, kỹ thuật, khoa học"** hỏi các bước theo đúng thứ tự và người duyệt chuyên môn.
@@ -64,7 +140,7 @@ Khách điền phiếu trên web; nhân viên lập hồ sơ, đối chiếu, du
 - **Chữ ghép, chuyển cảnh, logo, màn kết** làm ở bước xuất phim; **8 mẫu dựng** đo từ video quảng cáo thật.
 - **Bản xuất có dấu vân tay**: biết ngay bản nào đã cũ so với bản dựng hiện tại.
 
-## Ảnh giao diện
+### Ảnh giao diện
 
 Ảnh chụp với dữ liệu mẫu bịa (thương hiệu "Lam Ngọc", khách hàng mẫu), không có thông tin khách thật. Toàn bộ 27 ảnh ở
 [`docs/screenshots/`](docs/screenshots/).
@@ -105,7 +181,7 @@ Khách điền phiếu trên web; nhân viên lập hồ sơ, đối chiếu, du
 
 </details>
 
-## Kiến trúc
+### Kiến trúc
 
 ```mermaid
 flowchart LR
@@ -128,7 +204,7 @@ Vì sao khung đầu quan trọng: theo đường này model video nhận chữ 
 tham chiếu (`referenceImages`) thay cho khung đầu; model hay độ dài khác thì Xưởng tự quay về đường khung đầu
 ([docs/DANH_GIA.md, mục 4](docs/DANH_GIA.md#4-prompt-hình-ảnh-13-lỗi)).
 
-## Cấu trúc thư mục
+### Cấu trúc thư mục
 
 ```text
 AI-bproduction/
@@ -161,9 +237,9 @@ AI-bproduction/
     └── HUONG-DAN-XUONG-DUNG.md   # Hướng dẫn dùng Xưởng
 ```
 
-## Chạy nhanh
+### Chạy nhanh
 
-### Web nhận yêu cầu
+#### Web nhận yêu cầu
 
 Trên Windows: cài Python 3.12 rồi bấm đúp `web-b-productions/CHAY-WEB.bat` (lần đầu tự chép `.env.example` thành `.env` và
 cài thư viện). Bằng dòng lệnh:
@@ -180,7 +256,7 @@ python -m uvicorn may_chu:app --host 127.0.0.1 --port 8000
 Trang khách: `http://127.0.0.1:8000` · Trang nhân viên: `http://127.0.0.1:8000/nhan-vien`. Khi không đặt `DATABASE_URL`,
 dữ liệu nằm trong SQLite ở `du-lieu/`.
 
-### Xưởng dựng phim
+#### Xưởng dựng phim
 
 Cần Python 3.11 trở lên, FFmpeg và FFprobe bản 7 trở lên trong `PATH`.
 
@@ -193,12 +269,12 @@ python -m workshop serve --port 8767
 Mở `http://127.0.0.1:8767/workshop`, vào **Kết nối và cài đặt** để nhập Project ID Google Cloud và Service Account JSON (khóa
 nằm trên máy, không đưa vào kho).
 
-### Nối web với Xưởng
+#### Nối web với Xưởng
 
 Đặt cùng một khóa ngẫu nhiên ở hai bên: `XUONG_TOKEN` ở web và `XDP_INTAKE_TOKEN` ở Xưởng; `XUONG_URL` ở web là địa chỉ HTTPS
 của Xưởng. Nút **Gửi sang Xưởng** xuất hiện ở hồ sơ đã duyệt.
 
-## Cấu hình
+### Cấu hình
 
 **Web nhận yêu cầu** (đầy đủ ở [web-b-productions/README.md](web-b-productions/README.md#7-cấu-hình)):
 
@@ -226,7 +302,7 @@ của Xưởng. Nút **Gửi sang Xưởng** xuất hiện ở hồ sơ đã duy
 | `XDP_INTAKE_TOKEN` | Khóa nhận hồ sơ từ web, trùng `XUONG_TOKEN` |
 | `XDP_HOME` | Thư mục cài đặt, mặc định `%LOCALAPPDATA%\XuongDungPhim` |
 
-## Quy trình làm một phim
+### Quy trình làm một phim
 
 1. **Khách điền phiếu** theo loại video: mục đích, người xem, nội dung, hình thức, phần "Hình ảnh trong video", thời gian và
    chi phí, liên hệ; gửi ảnh vào đúng ô của từng vai trò.
@@ -238,7 +314,7 @@ của Xưởng. Nút **Gửi sang Xưởng** xuất hiện ở hồ sơ đã duy
 7. **Kiểm định take** theo 5 câu hỏi, chọn take dùng.
 8. **Chữ ghép, âm thanh, logo, màn kết**; **xuất phim**, gửi khách duyệt.
 
-## Đầu vào: bộ câu hỏi và vai trò ảnh
+### Đầu vào: bộ câu hỏi và vai trò ảnh
 
 Bộ câu hỏi gốc ở [`web-b-productions/cau_hoi.json`](web-b-productions/cau_hoi.json): 60 câu, 9 loại video, mỗi loại 24 đến
 28 câu, chia các phần Thông tin chung, Sản phẩm, Mục đích và người xem, Hình thức video, **Hình ảnh trong video**, Nội dung,
@@ -255,7 +331,7 @@ Những lựa chọn mà Xưởng và phần đối chiếu dựa vào đúng c�
 "Không có màn hình nào") được bảo vệ: trang sửa câu hỏi không cho đổi tên hay xóa. Chi tiết và lý do từng câu ở
 [docs/DANH_GIA.md, mục 6](docs/DANH_GIA.md#6-bộ-câu-hỏi-đầu-vào-chưa-khớp-khâu-dựng).
 
-## Prompt hình ảnh và khâu kiểm soát
+### Prompt hình ảnh và khâu kiểm soát
 
 - **Prompt khung đầu** (Nano Banana): chia mục có nhãn; nói từng ảnh kèm theo đúng thứ tự là ảnh thật hay ảnh phong cách; nói
   đây là khung đầu của một clip; nhãn có sẵn trên sản phẩm giữ như ảnh, không thêm chữ mới; tên sản phẩm chỉ để hiểu ngữ cảnh,
@@ -270,7 +346,7 @@ Những lựa chọn mà Xưởng và phần đối chiếu dựa vào đúng c�
 13 lỗi prompt đã sửa, bảng mã kiểm soát đầy đủ và giới hạn của chúng ở
 [docs/DANH_GIA.md, mục 4 và 5](docs/DANH_GIA.md#4-prompt-hình-ảnh-13-lỗi).
 
-## Kiểm định, chữ ghép, mẫu dựng
+### Kiểm định, chữ ghép, mẫu dựng
 
 - **Kiểm định take**: sản phẩm đúng mẫu; vật lý và chuyển động (màn hình liền, bàn phím, dây cắm, tay đủ ngón); không có chữ,
   logo do AI vẽ; nhất quán với storyboard; đạt tiêu chí của góc. AI soi khung hình cạnh ảnh thật và được trả lời "không chắc".
@@ -289,7 +365,7 @@ Những lựa chọn mà Xưởng và phần đối chiếu dựa vào đúng c�
 | Quay thật kèm thông tin | Chăm sóc cá nhân, đồ gia dụng | 9:16 | 12 | 19 s |
 | Câu chuyện tông ấm | Sản phẩm thiên nhiên, thủ công, thực phẩm | 9:16 | 9 | 13 s |
 
-## Kiểm thử
+### Kiểm thử
 
 ```powershell
 # Web nhận yêu cầu
@@ -307,7 +383,7 @@ thử mới nhất ghi ở [docs/DANH_GIA.md, mục 7](docs/DANH_GIA.md#7-kiểm
 dữ liệu tạm, không đọc dữ liệu đang vận hành, không gọi model trả phí. Các kiểm thử trình duyệt của web (Playwright) ở
 [web-b-productions/README.md, mục 13](web-b-productions/README.md#13-kiểm-thử).
 
-## Triển khai
+### Triển khai
 
 - **Web**: ảnh Docker trong `web-b-productions/Dockerfile` cho Google Cloud Run (cách khác: Vercel, Render); máy chủ chạy bằng
   tài khoản không phải root và từ chối khởi động ở ba nơi này nếu thiếu `DATABASE_URL` PostgreSQL. Đặt `PROXY_HOPS` đúng với số
@@ -318,7 +394,7 @@ dữ liệu tạm, không đọc dữ liệu đang vận hành, không gọi mod
   `XDP_COOKIE_SECURE=1`, `XDP_ALLOWED_HOSTS`.
 - **Kho công khai**: không ghi Project ID, địa chỉ máy chủ, mật khẩu hay khóa vào bất kỳ tệp nào.
 
-## Chi phí model
+### Chi phí model
 
 Giá Veo trên Vertex AI, đọc tại [trang giá Model Garden](https://cloud.google.com/model-garden/pricing) ngày 04/12/2026
 (đô la Mỹ):
@@ -332,7 +408,7 @@ Giá Veo trên Vertex AI, đọc tại [trang giá Model Garden](https://cloud.g
 Trang giá ghi đơn vị là "1 count" mà không nói một count là một giây hay một clip. Dự toán trong hộp báo giá của Xưởng chỉ để
 tham khảo; số thật xem trong Cloud Billing của dự án. Giá Gemini Omni và Nano Banana chưa được đối chiếu trong lần rà soát này.
 
-## Giới hạn và lộ trình
+### Giới hạn và lộ trình
 
 Đã biết, chưa làm (chi tiết và mức độ ở [docs/DANH_GIA.md, mục 8, 10, 11](docs/DANH_GIA.md#10-những-gì-chưa-kiểm-chứng-được)):
 
@@ -343,7 +419,7 @@ tham khảo; số thật xem trong Cloud Billing của dự án. Giá Gemini Omn
 - Phiếu web chưa thu văn bản đồng ý của người xuất hiện. (Phiếu chưa gửi đã tự xóa sau 30 ngày không thay đổi, từ 05/12/2026.)
 - Bản dịch tiếng Nhật, tiếng Anh cần người bản ngữ đọc lại.
 
-## Dự án liên quan
+### Dự án liên quan
 
 | Dự án | Làm gì | Giấy phép | Liên quan ở đây |
 |---|---|---|---|
@@ -352,14 +428,14 @@ tham khảo; số thật xem trong Cloud Billing của dự án. Giá Gemini Omn
 | [Remotion](https://github.com/remotion-dev/remotion) | Dựng video bằng React, kết xuất theo khung hình | Giấy phép riêng của Remotion | Hướng cho chữ động, chuyển cảnh |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | Kết xuất HTML, CSS, JavaScript thành video, hướng tới agent AI (HeyGen) | Xem tệp LICENSE của dự án | Hướng cho chữ động, chuyển cảnh |
 
-## Giấy phép
+### Giấy phép
 
 - `OpenMontage/` theo giấy phép **GNU AGPL-3.0** của dự án gốc ([OpenMontage/LICENSE](OpenMontage/LICENSE)). Xưởng phục vụ qua
   mạng, nên mã nguồn phải được cung cấp cho người dùng Xưởng; giao diện Xưởng có liên kết "Mã nguồn và giấy phép".
 - `web-b-productions/` chưa có tệp giấy phép riêng.
 - Ảnh trong `docs/screenshots/` dùng dữ liệu mẫu bịa. Kho không chứa khung hình, thương hiệu hay nhạc của các video mẫu đã học.
 
-## Nguồn tham khảo
+### Nguồn tham khảo
 
 - Google Cloud: [Veo trên Vertex AI](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/veo-video-generation) ·
   [Veo 3.1](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/veo/3-1-generate) ·
