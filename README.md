@@ -1,3 +1,5 @@
+[![AI-bproduction · Sản xuất video · Đặng Gia Khánh](docs/images/portfolio-cover.jpg)](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video)
+
 # AI-bproduction · Từ phiếu yêu cầu đến bản dựng video
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-video) · [Nhật ký dự án](https://app.notion.com/p/AI-bproduction-6369a2d4506982c6b500813897f9d177) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf)
@@ -8,14 +10,17 @@
 
 ## Kết quả và phạm vi
 
-| Công đoạn | Kết quả có thể đối chiếu | Nguồn |
-| --- | --- | --- |
-| Tiếp nhận yêu cầu | **9 loại video**, 60 câu hỏi dùng chung, giao diện Việt, Nhật và Anh | [Bộ câu hỏi](web-b-productions/cau_hoi.json) · [Ngôn ngữ](web-b-productions/web/ngon-ngu.js) |
-| Rà soát trước khi tạo hình | **32 loại lỗi** được chia theo hai mức chặn và cảnh báo | [Quy tắc kiểm tra](OpenMontage/workshop/control.py) |
-| Duyệt một phiên bản cảnh quay | **5 tiêu chí** về sản phẩm, chuyển động, chữ, tính nhất quán và yêu cầu riêng của góc quay | [Mã kiểm định](OpenMontage/workshop/quality.py) |
-| Kiểm thử máy chủ web ngày 05/12/2026 | **182 đạt, 3 bỏ qua** do thiếu OpenCV cho phần đọc mã QR | [Nhật ký lần chạy](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/README.md#kiểm-thử) · [Bộ kiểm thử web](web-b-productions/README.md#13-kiểm-thử) |
+Khách điền phiếu cho **9 loại video** bằng [tiếng Việt, Nhật hoặc Anh](web-b-productions/web/ngon-ngu.js). Người dựng kiểm tra chỉ dẫn trước khi gọi mô hình, sau đó duyệt từng cảnh.
 
-Lần rà soát này dùng SQLite tạm cho web và mô phỏng các cuộc gọi Vertex AI. Các con số trên mô tả chức năng và kết quả kiểm thử phần mềm. Chất lượng hình ảnh, chi phí mỗi phim và số lần khách yêu cầu sửa cần được đo riêng khi làm phim thật.
+| Hạng mục | Số lượng |
+| --- | ---: |
+| [Câu hỏi dùng chung](web-b-productions/cau_hoi.json) | 60 |
+| [Loại lỗi cần rà soát](OpenMontage/workshop/control.py) | **32** |
+| [Tiêu chí duyệt mỗi cảnh](OpenMontage/workshop/quality.py) | 5 |
+
+Các lỗi có hai mức chặn và cảnh báo. Khi duyệt cảnh, người dựng kiểm tra sản phẩm, chuyển động, chữ, tính nhất quán và yêu cầu riêng của góc quay.
+
+[Ngày 05/12/2026](https://github.com/giakhanh22102004abcd-cmyk/AI-bproduction/blob/1c731174b21e6edbafdd672b9ce66dd4ae856861/README.md#kiểm-thử), [bộ kiểm thử web](web-b-productions/README.md#13-kiểm-thử) ghi nhận **182 ca đạt, 3 ca bỏ qua** do thiếu OpenCV để đọc mã QR. Nhóm dùng SQLite tạm và mô phỏng các cuộc gọi Vertex AI. Chất lượng hình ảnh, chi phí mỗi phim và số lần khách yêu cầu sửa cần được đo riêng khi làm phim thật.
 
 ## Cách kiểm chứng
 
@@ -23,9 +28,14 @@ Lần rà soát này dùng SQLite tạm cho web và mô phỏng các cuộc gọ
 2. Trong `control.py`, tìm `BLOCK` và `WARN`. Ví dụ, khách từ chối dùng AI thì hệ thống chặn yêu cầu. Chữ trong ngoặc kép được đánh dấu để người dựng xem lại. Một số quy tắc thay đổi mức độ theo ngữ cảnh.
 3. Trong `quality.py`, đọc `CRITERIA` và cách xử lý trường hợp chưa chắc chắn. Đối chiếu [báo cáo rà soát](docs/DANH_GIA.md) để biết lỗi nào đã có kiểm thử và bước nào còn cần thử với mô hình thật.
 
-| Phiếu chọn loại video | Duyệt từng cảnh |
-| --- | --- |
-| ![Chọn loại video](docs/screenshots/03-chon-loai-video.png) | ![Kiểm định cảnh quay theo năm tiêu chí](docs/screenshots/19-xuong-duyet-take.png) |
+<details>
+<summary>Xem phiếu chọn loại video và màn hình duyệt cảnh</summary>
+
+![Chọn loại video](docs/screenshots/03-chon-loai-video.png)
+
+![Kiểm định cảnh quay theo năm tiêu chí](docs/screenshots/19-xuong-duyet-take.png)
+
+</details>
 
 [Thư viện ảnh giao diện](docs/screenshots/) dùng thương hiệu và thông tin khách hàng giả lập.
 
@@ -47,12 +57,14 @@ flowchart TD
 
 **Điểm quyết định nằm ở vai trò của từng ảnh.** Với cảnh giới thiệu sản phẩm, người dựng chọn ảnh thật để tạo khung đầu. Logo được ghép khi xuất phim. Phần hướng dẫn thao tác trên màn hình có thể dựng trực tiếp từ ảnh chụp để giữ nguyên nội dung.
 
-| Loại ảnh | Giới hạn trên phiếu | Cách dùng |
-| --- | ---: | --- |
-| Sản phẩm, địa điểm | 6 | Đối chiếu hình dáng, màu sắc, nhãn với ảnh gốc |
-| Logo | 1 | Ghép ở góc phim và màn kết |
-| Ảnh phong cách | 3 | Tham khảo màu và ánh sáng |
-| Ảnh chụp màn hình | 4 | Dựng từ ảnh gốc |
+| Loại ảnh | Mục đích | Tối đa |
+| --- | --- | ---: |
+| Sản phẩm, địa điểm | Đối chiếu mẫu thật | 6 |
+| Logo | Ghép khi xuất phim | 1 |
+| Phong cách | Màu và ánh sáng | 3 |
+| Màn hình | Dựng từ ảnh gốc | 4 |
+
+Giới hạn trên tính theo số ảnh trong mỗi phiếu. Với ảnh sản phẩm, cần đối chiếu hình dáng, màu sắc và nhãn. Logo được ghép ở góc phim hoặc màn kết.
 
 Xem [công thức dựng](docs/CONG_THUC_DUNG.md), [hướng dẫn Xưởng](OpenMontage/HUONG-DAN-XUONG-DUNG.md) và [tài liệu web](web-b-productions/README.md).
 
@@ -93,29 +105,41 @@ Mở [Xưởng](http://127.0.0.1:8767/workshop). Để chuyển hồ sơ đã du
 
 ### Web
 
-| Biến | Bắt buộc | Ý nghĩa |
-|---|---|---|
-| `ADMIN_PASSWORD` | Có | Mật khẩu trang nhân viên |
-| `SECRET_KEY` | Khi triển khai | Ký phiên đăng nhập |
-| `DATABASE_URL` | Trên máy chủ | PostgreSQL trên máy chủ, SQLite khi chạy cục bộ |
-| `DATA_DIR` | Không | Thư mục SQLite và ảnh, mặc định `du-lieu/` |
-| `STUDIO_CONTACT`, `ZALO_LINK`, `REPLY_WITHIN`, `STUDIO_NAME` | Không | Thông tin liên hệ hiển thị |
-| `APPROVER_PASSWORD` | Không | Mã riêng của người duyệt hồ sơ |
-| `XUONG_URL`, `XUONG_TOKEN` | Không | Nối với Xưởng dựng phim |
-| `DRAFT_DAYS` | Không | Phiếu chưa gửi không thay đổi trong số ngày này thì tự xóa cùng ảnh, mặc định `30` như trang chính sách |
-| `COOKIE_SECURE`, `TRUST_PROXY` | Sau proxy HTTPS khác Cloud Run, Vercel, Render | Cookie an toàn, đọc địa chỉ khách qua proxy. Ba nền tảng trên máy chủ tự nhận ra |
-| `PROXY_HOPS` | Trên Cloud Run | Số máy trung gian nối thêm vào `X-Forwarded-For` (gọi thẳng Cloud Run dùng `1`, qua bộ cân bằng tải dùng `2`) |
+| Biến | Công dụng |
+| --- | --- |
+| `ADMIN_PASSWORD` | Mật khẩu nhân viên |
+| `SECRET_KEY` | Ký phiên đăng nhập |
+| `DATABASE_URL` | Kết nối PostgreSQL |
+| `DATA_DIR` | Thư mục SQLite và ảnh |
+| `APPROVER_PASSWORD` | Mã duyệt hồ sơ |
+| `XUONG_URL` | Địa chỉ Xưởng |
+| `XUONG_TOKEN` | Khóa kết nối Xưởng |
+| `DRAFT_DAYS` | Số ngày giữ bản nháp |
+| `COOKIE_SECURE` | Cookie qua HTTPS |
+| `TRUST_PROXY` | Tin cậy proxy |
+| `PROXY_HOPS` | Số proxy trung gian |
+
+- **Khi chạy cục bộ**, đặt `ADMIN_PASSWORD`. Web dùng SQLite trong `du-lieu/` nếu chưa cấu hình cơ sở dữ liệu riêng.
+- **Khi triển khai**, đặt thêm `SECRET_KEY` và `DATABASE_URL`. Với proxy HTTPS khác Cloud Run, Vercel và Render, cấu hình `COOKIE_SECURE` cùng `TRUST_PROXY`. Máy chủ nhận diện ba nền tảng trên tự động.
+- **Trên Cloud Run**, đặt `PROXY_HOPS` theo số máy trung gian thêm địa chỉ vào `X-Forwarded-For`. Dùng `1` khi gọi trực tiếp, `2` nếu qua bộ cân bằng tải.
+- **Bản nháp** chưa gửi cùng ảnh đính kèm sẽ bị xóa sau 30 ngày không thay đổi theo cấu hình mặc định.
+- **Thông tin hiển thị** tùy chỉnh qua `STUDIO_CONTACT`, `ZALO_LINK`, `REPLY_WITHIN` và `STUDIO_NAME`. Mã người duyệt và kết nối Xưởng là tùy chọn.
 
 ### Xưởng
 
-| Biến | Ý nghĩa |
-|---|---|
-| `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_PROJECT` | Service Account và dự án Google Cloud cho Vertex AI |
-| `XDP_PASSWORD` | Mật khẩu đăng nhập Xưởng (bắt buộc khi mở ra ngoài máy) |
-| `XDP_HOST`, `XDP_PORT` | Địa chỉ lắng nghe, mặc định `127.0.0.1:8767` |
-| `XDP_COOKIE_SECURE`, `XDP_ALLOWED_HOSTS` | Chạy sau reverse proxy HTTPS |
-| `XDP_INTAKE_TOKEN` | Khóa nhận hồ sơ từ web, trùng `XUONG_TOKEN` |
-| `XDP_HOME` | Thư mục cài đặt, mặc định `%LOCALAPPDATA%\XuongDungPhim` |
+| Biến | Công dụng |
+| --- | --- |
+| `XDP_PASSWORD` | Mật khẩu đăng nhập |
+| `XDP_HOST` | Địa chỉ máy chủ |
+| `XDP_PORT` | Cổng truy cập |
+| `XDP_COOKIE_SECURE` | Cookie qua HTTPS |
+| `XDP_ALLOWED_HOSTS` | Máy chủ được phép |
+| `XDP_INTAKE_TOKEN` | Khóa nhận hồ sơ |
+| `XDP_HOME` | Thư mục cài đặt |
+
+Mặc định, Xưởng chạy tại `127.0.0.1:8767` và dùng thư mục `%LOCALAPPDATA%\XuongDungPhim`. Đặt mật khẩu khi mở truy cập từ ngoài máy. Nếu dùng reverse proxy HTTPS, cấu hình cookie và danh sách máy chủ được phép. Khóa nhận hồ sơ phải khớp với `XUONG_TOKEN` của web.
+
+Khi dùng Vertex AI, đặt `GOOGLE_APPLICATION_CREDENTIALS` trỏ đến thông tin xác thực tài khoản dịch vụ và `GOOGLE_CLOUD_PROJECT` cho dự án Google Cloud.
 
 Web có [hướng dẫn cấu hình](web-b-productions/README.md#7-cấu-hình) và [Dockerfile](web-b-productions/Dockerfile). Sau khi sửa tệp CSS hoặc JavaScript, chạy `python cong-cu/dong_goi.py` trong thư mục `web-b-productions` với esbuild và Playwright Chromium.
 
